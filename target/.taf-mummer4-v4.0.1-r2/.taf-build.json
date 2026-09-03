@@ -1,0 +1,6 @@
+{
+  "artifact": "taf-mummer4-v4.0.1-r2",
+  "schema": "taffish.build/v1",
+  "source_sha256": "9d9a60bfb99423bb16de03d579a47fe916a4a4a5062899ee7aaa1b64ac882ba3",
+  "wrapper_sha256": "e199081fc290d3f7539d746d42afdb5d9511155b1e71e2e0a2e1ac92a66ed60f"
+}

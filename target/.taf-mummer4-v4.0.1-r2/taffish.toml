@@ -1,0 +1,51 @@
+[package]
+name = "mummer4"
+kind = "tool"
+version = "4.0.1"
+release = 2
+license = "Apache-2.0"
+main = "src/main.taf"
+
+[repository]
+url = "https://github.com/taffish/mummer4"
+
+[command]
+name = "taf-mummer4"
+
+[runtime]
+pipe = true
+command_mode = true
+
+[container]
+image = "ghcr.io/taffish/mummer4:4.0.1-r2"
+dockerfile = "docker/Dockerfile"
+build_platforms = "linux/amd64,linux/arm64"
+
+[meta]
+domain = "bio"
+categories = ["genome-alignment", "comparative-genomics", "whole-genome-alignment", "structural-variation", "assembly"]
+keywords = ["MUMmer", "MUMmer4", "nucmer", "promer", "dnadiff", "delta-filter", "show-coords", "mummerplot", "whole genome alignment", "FASTA", "delta"]
+description = "MUMmer4 4.0.1 command-line runtime for fast whole-genome nucleotide and translated alignments, delta filtering, coordinate/SNP reporting, dnadiff summaries, and mummerplot dotplots."
+
+[upstream]
+name = "MUMmer4"
+type = "github"
+repo = "mummer4/mummer"
+homepage = "https://github.com/mummer4/mummer"
+manual = "https://github.com/mummer4/mummer#readme"
+release_url = "https://github.com/mummer4/mummer/releases/tag/v4.0.1"
+downloads = "https://github.com/mummer4/mummer/releases/download/v4.0.1/mummer-4.0.1.tar.gz"
+version = "4.0.1"
+commit = "eb734606f2d516f42a0e0dce7a116bfb88ec1ebf"
+license = "Artistic-2.0"
+citation = "Marcais et al. 2018, MUMmer4: A fast and versatile genome alignment system"
+doi = "10.1371/journal.pcbi.1005944"
+pmid = "29373581"
+watch = "tags"
+strip_prefix = "v"
+
+[smoke]
+backend = "docker"
+timeout = 240
+exist = ["nucmer", "promer", "dnadiff", "mummer", "delta-filter", "show-coords", "show-snps", "show-diff", "show-aligns", "show-tiling", "mummerplot", "repeat-match", "mgaps", "annotate", "combineMUMs", "gnuplot", "perl", "gawk", "bash", "sed", "grep", "ldd", "mktemp", "tail"]
+test = ["/opt/mummer/share/testdata/mummer4-smoke.sh identity", "/opt/mummer/share/testdata/mummer4-smoke.sh help", "/opt/mummer/share/testdata/mummer4-smoke.sh linkage", "/opt/mummer/share/testdata/mummer4-smoke.sh pipeline"]

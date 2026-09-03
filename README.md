@@ -7,7 +7,7 @@ Package identity:
 - name: `mummer4`
 - command: `taf-mummer4`
 - kind: `tool`
-- version: `4.0.1-r1`
+- version: `4.0.1-r2`
 - license: `Apache-2.0`
 - upstream: <https://github.com/mummer4/mummer>
 
@@ -17,6 +17,14 @@ MUMmer4 is a fast whole-genome alignment suite for comparing DNA sequences
 and translated nucleotide sequences. This TAFFISH app builds upstream
 MUMmer4 `4.0.1` from the official release tarball and exposes the standard
 CLI programs in a reproducible container.
+
+Release `r2` is a same-upstream backend repair. Upstream `mummerplot.pl`
+initializes its child variable to `1` for non-X11 terminals and then
+unconditionally sends SIGHUP to that value. Inside an Apptainer session,
+`mummerplot -t png` therefore signals container PID 1 after successfully
+writing the plot. The image applies one checksum-pinned patch that sends the
+existing SIGHUP only when an X11 listener was actually forked. It does not
+change MUMmer4 commands, arguments, output formats, or the excluded X11 scope.
 
 The default command is `nucmer`. Command mode is enabled, so explicit
 packaged commands such as `promer`, `dnadiff`, `delta-filter`, `show-coords`,
@@ -55,7 +63,9 @@ This app does not:
 
 The image follows upstream `make install`. Some legacy source-tree helper
 scripts, such as old xfig/mapview examples, are not installed as supported
-runtime commands.
+runtime commands. Development headers, the static archive, and libtool/pkgconfig
+metadata are removed from the final CLI image; the required shared library and
+all supported runtime commands remain installed.
 
 ## Usage
 
@@ -103,6 +113,20 @@ Generate a PNG dotplot:
 taf-mummer4 mummerplot -p sample_plot -t png sample.delta
 ```
 
+## Backend Usage and Capability Matrix
+
+MUMmer4 uses the same CLI on all supported backends. These examples select a
+backend explicitly; omitting the variable uses the configured TAFFISH default.
+
+| Capability | Docker | Podman | Apptainer | Boundary |
+| --- | --- | --- | --- | --- |
+| Core CLI and prefix outputs | `TAFFISH_CONTAINER_BACKEND=docker taf-mummer4 nucmer -p sample ref.fa qry.fa` | `TAFFISH_CONTAINER_BACKEND=podman taf-mummer4 nucmer -p sample ref.fa qry.fa` | `TAFFISH_CONTAINER_BACKEND=apptainer taf-mummer4 nucmer -p sample ref.fa qry.fa` | Current workdir must be writable |
+| File dotplot | `TAFFISH_CONTAINER_BACKEND=docker taf-mummer4 mummerplot -p plot -t png sample.delta` | `TAFFISH_CONTAINER_BACKEND=podman taf-mummer4 mummerplot -p plot -t png sample.delta` | `TAFFISH_CONTAINER_BACKEND=apptainer taf-mummer4 mummerplot -p plot -t png sample.delta` | `gnuplot-nox`; interactive X11 is not provided |
+
+No backend-specific image, platform, GPU, device, network, port, IPC, or
+resource-mount arguments are required. Current-release validation evidence is
+recorded in `release.md` before publication.
+
 ## Command Mode
 
 TAFFISH command mode is enabled. If the first argument is a non-option
@@ -146,15 +170,36 @@ the requested prefix, including `.report`, `.delta`, `.1delta`, `.mdelta`,
 terminal is requested, for example `-t png`, it also asks `gnuplot` to render
 the plot file.
 
+Runtime write map:
+
+| Path or object | Access | Lifecycle |
+| --- | --- | --- |
+| User FASTA and delta inputs | read-only is sufficient | caller-owned |
+| Current workdir and requested prefixes | writable | persistent result files |
+| `/tmp/taf-mummer4-*` | writable | smoke-only scratch, removed on exit |
+| `/opt`, `/usr`, image `/var` | read-only | no runtime initialization or cache writes |
+
+Normal wrapper execution exposes the caller's working directory for input and
+output. Direct Index smoke needs only a writable `/tmp`; it does not depend on
+a fabricated custom mount target.
+
 ## Resources, Databases, and Platform
 
-No external database is required. The image contains the MUMmer4 command-line
-programs, Perl helper scripts installed by upstream, and runtime utilities
-needed by the standard installed commands.
+No external database, model, taxonomy, reference bundle, persistent cache, or
+upstream downloader is required. FASTA and delta files are project-specific
+user inputs, not a fixed reusable resource family. A download/install helper,
+personal or site-wide resource root, automatic discovery, and custom
+database/model mount are therefore not applicable. The image contains the
+MUMmer4 command-line programs, Perl helper scripts installed by upstream, and
+runtime utilities needed by the standard installed commands.
 
 Native container builds are requested for `linux/amd64` and `linux/arm64`.
 The image uses Debian runtime libraries and does not require GPU devices,
 network access, or special host mounts beyond normal input/output file access.
+The official package exposes plotting as a file-generating CLI; upstream and
+its organization do not publish a required GUI/plugin companion for this
+release. The image intentionally uses `gnuplot-nox`, so GUI/noVNC/service
+lifecycle rules do not apply to this app.
 
 ## Boundaries
 
@@ -175,6 +220,8 @@ defaults.
 - If `mummerplot` does not render a plot, keep the generated `.gp` and data
   files, then run or edit the gnuplot script manually. Prefer `-t png`, `-t svg`,
   or another file terminal in containerized runs.
+- If an older `4.0.1-r1` Apptainer run exits 129 after creating the plot,
+  upgrade to `4.0.1-r2`; that is the PID-1 SIGHUP defect repaired here.
 
 ## Testing
 
@@ -186,6 +233,17 @@ The smoke test covers:
 - dynamic-library resolution for compiled executables
 - a self-contained FASTA path through `nucmer`, `delta-filter`,
   `show-coords`, raw `mummer`, `dnadiff`, and `mummerplot -t png`
+- bounded per-stage logs so a failed Index smoke identifies the exact command
+  instead of hiding useful evidence in redirected temporary files
+
+For this r2 candidate, every exact manifest command passed in fresh offline
+Docker and Podman containers, Docker/Podman read-only-root proxies with only
+the audited write map writable, and an actual read-only Apptainer SIF. Built
+wrapper tests also passed with real host workdir binds on all three backends.
+Both declared native platforms completed the Dockerfile functional checks.
+Image contents, size, canonical Action provenance, publish dry-run, and strict
+target cleanup are part of the same release gate. See `release.md` for the
+candidate receipts; r2 does not use a backend exception.
 
 It does not replace full scientific validation on production datasets.
 

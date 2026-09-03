@@ -2,7 +2,7 @@
 name = "mummer4"
 kind = "tool"
 version = "4.0.1"
-release = 1
+release = 2
 license = "Apache-2.0"
 main = "src/main.taf"
 
@@ -17,7 +17,7 @@ pipe = true
 command_mode = true
 
 [container]
-image = "ghcr.io/taffish/mummer4:4.0.1-r1"
+image = "ghcr.io/taffish/mummer4:4.0.1-r2"
 dockerfile = "docker/Dockerfile"
 build_platforms = "linux/amd64,linux/arm64"
 
@@ -36,6 +36,7 @@ manual = "https://github.com/mummer4/mummer#readme"
 release_url = "https://github.com/mummer4/mummer/releases/tag/v4.0.1"
 downloads = "https://github.com/mummer4/mummer/releases/download/v4.0.1/mummer-4.0.1.tar.gz"
 version = "4.0.1"
+commit = "eb734606f2d516f42a0e0dce7a116bfb88ec1ebf"
 license = "Artistic-2.0"
 citation = "Marcais et al. 2018, MUMmer4: A fast and versatile genome alignment system"
 doi = "10.1371/journal.pcbi.1005944"
@@ -46,5 +47,5 @@ strip_prefix = "v"
 [smoke]
 backend = "docker"
 timeout = 240
-exist = ["nucmer", "promer", "dnadiff", "mummer", "delta-filter", "show-coords", "show-snps", "show-diff", "show-aligns", "show-tiling", "mummerplot", "repeat-match", "mgaps", "annotate", "combineMUMs", "gnuplot", "perl", "gawk", "bash", "sed", "grep", "ldd"]
-test = ["nucmer -V 2>&1 | grep -Fx \"4.0.1\" >/dev/null", "nucmer --help 2>&1 | grep -F \"Usage: nucmer\" >/dev/null && promer -h 2>&1 | grep -F \"USAGE: promer\" >/dev/null && dnadiff -h 2>&1 | grep -F \"USAGE: dnadiff\" >/dev/null && delta-filter -h 2>&1 | grep -F \"delta-filter\" >/dev/null && show-coords -h 2>&1 | grep -F \"show-coords\" >/dev/null && mummerplot -h 2>&1 | grep -F \"USAGE: mummerplot\" >/dev/null", "for cmd in nucmer mummer delta-filter show-coords show-snps show-diff show-aligns show-tiling repeat-match mgaps annotate combineMUMs; do ldd \"$(command -v \"$cmd\")\" 2>&1 | grep -F \"not found\" && exit 1 || true; done", "tmp=/tmp/taf-mummer4-smoke-$$; rm -rf \"$tmp\"; mkdir -p \"$tmp\"; cd \"$tmp\"; printf \">ref\\n\" > ref.fa; i=0; while [ \"$i\" -lt 20 ]; do printf \"ACGTTGCAAGTCGATCGTACGATCGTAGCTAG\" >> ref.fa; i=$((i + 1)); done; printf \"\\n\" >> ref.fa; printf \">qry\\n\" > qry.fa; i=0; while [ \"$i\" -lt 20 ]; do printf \"ACGTTGCAAGTCGATCGTACGATCGTAGCTAG\" >> qry.fa; i=$((i + 1)); done; printf \"\\n\" >> qry.fa; nucmer -p smoke ref.fa qry.fa >/tmp/taf-mummer4-nucmer.log 2>&1; test -s smoke.delta; delta-filter -m smoke.delta > smoke.m.delta; test -s smoke.m.delta; show-coords -T -H smoke.m.delta > smoke.coords; test -s smoke.coords; mummer -mum -b -c ref.fa qry.fa > smoke.mums; test -s smoke.mums; dnadiff -p diff ref.fa qry.fa >/tmp/taf-mummer4-dnadiff.log 2>&1; test -s diff.report; mummerplot -p plot -t png smoke.delta >/tmp/taf-mummer4-mummerplot.log 2>&1; test -s plot.gp; test -s plot.png; rm -rf \"$tmp\""]
+exist = ["nucmer", "promer", "dnadiff", "mummer", "delta-filter", "show-coords", "show-snps", "show-diff", "show-aligns", "show-tiling", "mummerplot", "repeat-match", "mgaps", "annotate", "combineMUMs", "gnuplot", "perl", "gawk", "bash", "sed", "grep", "ldd", "mktemp", "tail"]
+test = ["/opt/mummer/share/testdata/mummer4-smoke.sh identity", "/opt/mummer/share/testdata/mummer4-smoke.sh help", "/opt/mummer/share/testdata/mummer4-smoke.sh linkage", "/opt/mummer/share/testdata/mummer4-smoke.sh pipeline"]

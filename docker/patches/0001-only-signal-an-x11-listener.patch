@@ -1,0 +1,11 @@
+--- a/scripts/mummerplot.pl
++++ b/scripts/mummerplot.pl
+@@ -310,7 +310,7 @@ sub main ( )
+         #-- parent runs gnuplot
+         if ( $child ) {
+             RunGP( );
+-            kill 1, $child;
++            kill 1, $child if $OPT_gpstatus == 0 && $OPT_terminal eq $X11;
+         }
+         #-- child listens to clipboard
+         elsif ( defined $child ) {
