@@ -1,71 +1,56 @@
-# mummer4
+# MUMmer4
 
-`mummer4` packages MUMmer4 for TAFFISH.
+MUMmer4 aligns whole genomes and summarizes their similarities and differences in tables and dot plots.
 
-Package identity:
+> If you use TAFFISH in your research, please [cite the TAFFISH paper](https://doi.org/10.1093/bioinformatics/btag825).
 
-- name: `mummer4`
-- command: `taf-mummer4`
-- kind: `tool`
-- version: `4.0.1-r2`
-- license: `Apache-2.0`
-- upstream: <https://github.com/mummer4/mummer>
+**TAFFISH Tool** · `mummer4` · `4.0.1-r2` · [Upstream](https://github.com/mummer4/mummer) · [TAFFISH Hub](https://taffish.github.io/en/apps/mummer4/4.0.1-r2/)
 
-## What This App Packages
+**[Installation](#installation) · [Data and Databases](#data-and-databases) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
-MUMmer4 is a fast whole-genome alignment suite for comparing DNA sequences
-and translated nucleotide sequences. This TAFFISH app builds upstream
-MUMmer4 `4.0.1` from the official release tarball and exposes the standard
-CLI programs in a reproducible container.
+## Installation
 
-Release `r2` is a same-upstream backend repair. Upstream `mummerplot.pl`
-initializes its child variable to `1` for non-X11 terminals and then
-unconditionally sends SIGHUP to that value. Inside an Apptainer session,
-`mummerplot -t png` therefore signals container PID 1 after successfully
-writing the plot. The image applies one checksum-pinned patch that sends the
-existing SIGHUP only when an X11 listener was actually forked. It does not
-change MUMmer4 commands, arguments, output formats, or the excluded X11 scope.
+New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/main/en/quick-start.en.md#install-taffish) and prepare a supported container backend first.
 
-The default command is `nucmer`. Command mode is enabled, so explicit
-packaged commands such as `promer`, `dnadiff`, `delta-filter`, `show-coords`,
-`show-snps`, and `mummerplot` can also be run through the same wrapper.
+Container platforms: `linux/amd64`, `linux/arm64`.
 
-## Scope
+```sh
+taf update
+taf install mummer4 4.0.1-r2
+```
 
-This app supports:
+## Data and Databases
 
-- nucleotide whole-genome alignments with `nucmer`
-- translated DNA alignments with `promer`
-- alignment filtering and reporting with `delta-filter`, `show-coords`,
-  `show-snps`, `show-diff`, `show-aligns`, and `show-tiling`
-- pairwise assembly/genome comparison summaries with `dnadiff`
-- upstream dotplot generation with `mummerplot` and bundled `gnuplot-nox`
+<details>
+<summary>Resources, Databases, and Platform</summary>
 
-This app does not:
+No external database, model, taxonomy, reference bundle, persistent cache, or
+upstream downloader is required. FASTA and delta files are project-specific
+user inputs, not a fixed reusable resource family. A download/install helper,
+personal or site-wide resource root, automatic discovery, and custom
+database/model mount are therefore not applicable. The image contains the
+MUMmer4 command-line programs, Perl helper scripts installed by upstream, and
+runtime utilities needed by the standard installed commands.
 
-- download genomes, assemblies, annotations, or external databases
-- perform read mapping, genome assembly, polishing, variant calling, or
-  workflow orchestration
-- provide an interactive X11 plotting session; use file terminals such as
-  `-t png` or edit the generated `.gp` script if more control is needed
+Native container builds are requested for `linux/amd64` and `linux/arm64`.
+The image uses Debian runtime libraries and does not require GPU devices,
+network access, or special host mounts beyond normal input/output file access.
+The official package exposes plotting as a file-generating CLI; upstream and
+its organization do not publish a required GUI/plugin companion for this
+release. The image intentionally uses `gnuplot-nox`, so GUI/noVNC/service
+lifecycle rules do not apply to this app.
 
-## Container Contents
+</details>
 
-- `nucmer`: default MUMmer4 nucleotide alignment command
-- `promer`: translated DNA alignment wrapper
-- `dnadiff`: comparative summary wrapper around `nucmer` and show/delta tools
-- `mummer`, `mgaps`, `repeat-match`, `annotate`, `combineMUMs`: lower-level
-  MUMmer executables
-- `delta-filter`, `show-coords`, `show-snps`, `show-diff`, `show-aligns`,
-  `show-tiling`: delta parsing, filtering, and reporting tools
-- `mummerplot`: upstream gnuplot-based dotplot helper
-- runtime helpers: `perl`, `bash`, `sh`, `sed`, `gawk`, `gnuplot`
+## Quick Start
 
-The image follows upstream `make install`. Some legacy source-tree helper
-scripts, such as old xfig/mapview examples, are not installed as supported
-runtime commands. Development headers, the static archive, and libtool/pkgconfig
-metadata are removed from the final CLI image; the required shared library and
-all supported runtime commands remain installed.
+Use a reference FASTA (`ref.fa`) and a query FASTA (`qry.fa`) in a writable directory.
+
+```sh
+taf-mummer4-v4.0.1-r2 nucmer -p sample ref.fa qry.fa
+```
+
+Look for the nucleotide alignments in `sample.delta`.
 
 ## Usage
 
@@ -113,7 +98,7 @@ Generate a PNG dotplot:
 taf-mummer4 mummerplot -p sample_plot -t png sample.delta
 ```
 
-## Backend Usage and Capability Matrix
+### Backend Usage and Capability Matrix
 
 MUMmer4 uses the same CLI on all supported backends. These examples select a
 backend explicitly; omitting the variable uses the configured TAFFISH default.
@@ -127,7 +112,7 @@ No backend-specific image, platform, GPU, device, network, port, IPC, or
 resource-mount arguments are required. Current-release validation evidence is
 recorded in `release.md` before publication.
 
-## Command Mode
+### Command Mode
 
 TAFFISH command mode is enabled. If the first argument is a non-option
 executable name, it is run inside the same MUMmer4 container environment:
@@ -149,7 +134,17 @@ taf-mummer4 -- -p sample ref.fa qry.fa
 For scripts and pipelines, the explicit form `taf-mummer4 nucmer ...` is often
 the clearest because it avoids ambiguity with wrapper options and command mode.
 
-## Inputs
+### TAFFISH help
+
+```sh
+taf-mummer4-v4.0.1-r2 --help
+```
+
+See [this release on TAFFISH Hub](https://taffish.github.io/en/apps/mummer4/4.0.1-r2/) for the original help and, where available, structured guides, parameters and command previews.
+
+## Inputs and Outputs
+
+### Inputs
 
 | Input | Meaning | Notes |
 | --- | --- | --- |
@@ -158,7 +153,7 @@ the clearest because it avoids ambiguity with wrapper options and command mode.
 | `*.delta` | MUMmer delta alignments | Produced by `nucmer` or `promer` |
 | `*.coords`, `*.snps`, `*.report` | derived reports | Produced by show tools and `dnadiff` |
 
-## Output Notes
+### Output Notes
 
 `nucmer` and `promer` write a `.delta` file named from `-p PREFIX`.
 `delta-filter` writes filtered delta data to stdout. `show-*` tools generally
@@ -183,25 +178,93 @@ Normal wrapper execution exposes the caller's working directory for input and
 output. Direct Index smoke needs only a writable `/tmp`; it does not depend on
 a fabricated custom mount target.
 
-## Resources, Databases, and Platform
+## Technical Details
 
-No external database, model, taxonomy, reference bundle, persistent cache, or
-upstream downloader is required. FASTA and delta files are project-specific
-user inputs, not a fixed reusable resource family. A download/install helper,
-personal or site-wide resource root, automatic discovery, and custom
-database/model mount are therefore not applicable. The image contains the
-MUMmer4 command-line programs, Perl helper scripts installed by upstream, and
-runtime utilities needed by the standard installed commands.
+Release: [v4.0.1-r2](https://github.com/taffish/mummer4/tree/v4.0.1-r2) · [Package manifest](https://github.com/taffish/mummer4/blob/204e53b35419a143ff08573f4ccf2bb44d3e0cdb/taffish.toml) · Image: `ghcr.io/taffish/mummer4:4.0.1-r2`
 
-Native container builds are requested for `linux/amd64` and `linux/arm64`.
-The image uses Debian runtime libraries and does not require GPU devices,
-network access, or special host mounts beyond normal input/output file access.
-The official package exposes plotting as a file-generating CLI; upstream and
-its organization do not publish a required GUI/plugin companion for this
-release. The image intentionally uses `gnuplot-nox`, so GUI/noVNC/service
-lifecycle rules do not apply to this app.
+<details>
+<summary>Package overview</summary>
 
-## Boundaries
+`mummer4` packages MUMmer4 for TAFFISH.
+
+Package identity:
+
+- name: `mummer4`
+- command: `taf-mummer4`
+- kind: `tool`
+- version: `4.0.1-r2`
+- license: `Apache-2.0`
+- upstream: <https://github.com/mummer4/mummer>
+
+</details>
+
+<details>
+<summary>What This App Packages</summary>
+
+MUMmer4 is a fast whole-genome alignment suite for comparing DNA sequences
+and translated nucleotide sequences. This TAFFISH app builds upstream
+MUMmer4 `4.0.1` from the official release tarball and exposes the standard
+CLI programs in a reproducible container.
+
+Release `r2` is a same-upstream backend repair. Upstream `mummerplot.pl`
+initializes its child variable to `1` for non-X11 terminals and then
+unconditionally sends SIGHUP to that value. Inside an Apptainer session,
+`mummerplot -t png` therefore signals container PID 1 after successfully
+writing the plot. The image applies one checksum-pinned patch that sends the
+existing SIGHUP only when an X11 listener was actually forked. It does not
+change MUMmer4 commands, arguments, output formats, or the excluded X11 scope.
+
+The default command is `nucmer`. Command mode is enabled, so explicit
+packaged commands such as `promer`, `dnadiff`, `delta-filter`, `show-coords`,
+`show-snps`, and `mummerplot` can also be run through the same wrapper.
+
+</details>
+
+<details>
+<summary>Scope</summary>
+
+This app supports:
+
+- nucleotide whole-genome alignments with `nucmer`
+- translated DNA alignments with `promer`
+- alignment filtering and reporting with `delta-filter`, `show-coords`,
+  `show-snps`, `show-diff`, `show-aligns`, and `show-tiling`
+- pairwise assembly/genome comparison summaries with `dnadiff`
+- upstream dotplot generation with `mummerplot` and bundled `gnuplot-nox`
+
+This app does not:
+
+- download genomes, assemblies, annotations, or external databases
+- perform read mapping, genome assembly, polishing, variant calling, or
+  workflow orchestration
+- provide an interactive X11 plotting session; use file terminals such as
+  `-t png` or edit the generated `.gp` script if more control is needed
+
+</details>
+
+<details>
+<summary>Container Contents</summary>
+
+- `nucmer`: default MUMmer4 nucleotide alignment command
+- `promer`: translated DNA alignment wrapper
+- `dnadiff`: comparative summary wrapper around `nucmer` and show/delta tools
+- `mummer`, `mgaps`, `repeat-match`, `annotate`, `combineMUMs`: lower-level
+  MUMmer executables
+- `delta-filter`, `show-coords`, `show-snps`, `show-diff`, `show-aligns`,
+  `show-tiling`: delta parsing, filtering, and reporting tools
+- `mummerplot`: upstream gnuplot-based dotplot helper
+- runtime helpers: `perl`, `bash`, `sh`, `sed`, `gawk`, `gnuplot`
+
+The image follows upstream `make install`. Some legacy source-tree helper
+scripts, such as old xfig/mapview examples, are not installed as supported
+runtime commands. Development headers, the static archive, and libtool/pkgconfig
+metadata are removed from the final CLI image; the required shared library and
+all supported runtime commands remain installed.
+
+</details>
+
+<details>
+<summary>Boundaries</summary>
 
 This app validates packaging and a small functional path. It does not choose
 alignment parameters for a biological study or replace full scientific
@@ -212,18 +275,10 @@ space depending on input size and options. Tune upstream MUMmer4 options for
 your dataset rather than treating the smoke-test settings as scientific
 defaults.
 
-## Troubleshooting
+</details>
 
-- If `taf-mummer4 ref.fa qry.fa` looks for a command named `ref.fa`, call
-  `taf-mummer4 nucmer ref.fa qry.fa` or pass option-leading default-command
-  arguments after `--`.
-- If `mummerplot` does not render a plot, keep the generated `.gp` and data
-  files, then run or edit the gnuplot script manually. Prefer `-t png`, `-t svg`,
-  or another file terminal in containerized runs.
-- If an older `4.0.1-r1` Apptainer run exits 129 after creating the plot,
-  upgrade to `4.0.1-r2`; that is the PID-1 SIGHUP defect repaired here.
-
-## Testing
+<details>
+<summary>Testing</summary>
 
 The smoke test covers:
 
@@ -247,7 +302,24 @@ candidate receipts; r2 does not use a backend exception.
 
 It does not replace full scientific validation on production datasets.
 
+</details>
+
+## Troubleshooting
+
+- If `taf-mummer4 ref.fa qry.fa` looks for a command named `ref.fa`, call
+  `taf-mummer4 nucmer ref.fa qry.fa` or pass option-leading default-command
+  arguments after `--`.
+- If `mummerplot` does not render a plot, keep the generated `.gp` and data
+  files, then run or edit the gnuplot script manually. Prefer `-t png`, `-t svg`,
+  or another file terminal in containerized runs.
+- If an older `4.0.1-r1` Apptainer run exits 129 after creating the plot,
+  upgrade to `4.0.1-r2`; that is the PID-1 SIGHUP defect repaired here.
+
 ## License and Citation
+
+TAFFISH packaging: `Apache-2.0`.
+
+Upstream license information: Artistic-2.0.
 
 TAFFISH app packaging: Apache-2.0.
 
@@ -260,3 +332,7 @@ Upstream citation:
 > Marcais G, Delcher AL, Phillippy AM, Coston R, Salzberg SL, Zimin A.
 > MUMmer4: A fast and versatile genome alignment system. PLoS Computational
 > Biology. 2018;14(1):e1005944. DOI: 10.1371/journal.pcbi.1005944
+
+### Citing TAFFISH
+
+Han K et al. [TAFFISH: shell-native command-level reproducibility for bioinformatics](https://doi.org/10.1093/bioinformatics/btag825). *Bioinformatics*. 2026;42(12):btag825.
