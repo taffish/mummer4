@@ -8,6 +8,15 @@ MUMmer4 aligns whole genomes and summarizes their similarities and differences i
 
 **[Installation](#installation) · [Data and Databases](#data-and-databases) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
+## What's Included
+
+**MUMmer4 4.0.1** defaults to `nucmer`. Put a program name after the launcher to choose a different tool.
+
+- **Alignment and comparison** use `nucmer` for nucleotides, `promer` for translated alignments and `dnadiff` for comparison summaries.
+- **Filtering and reporting** include `delta-filter`, `show-coords`, `show-snps`, `show-diff`, `show-aligns` and `show-tiling`.
+- **Lower-level tools** include `mummer`, `mgaps`, `repeat-match`, `annotate` and `combineMUMs`.
+- **Dot plots** use `mummerplot` with `gnuplot` for file output. Interactive X11 plotting is unavailable.
+
 ## Installation
 
 New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/main/en/quick-start.en.md#install-taffish) and prepare a supported container backend first.
