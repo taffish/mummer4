@@ -8,7 +8,7 @@ MUMmer4 is developed by the [MUMmer4 project](https://github.com/mummer4/mummer)
 
 **TAFFISH Tool** · `mummer4` · `4.0.1-r2`
 
-📖 **Documentation** — Find installation instructions and package help on [TAFFISH Hub](https://taffish.github.io/en/apps/mummer4/4.0.1-r2/).\
+📖 **Usage guide** — See how to install and use this version on [TAFFISH Hub](https://taffish.github.io/en/apps/mummer4/4.0.1-r2/).\
 📦 **Container images** — Available on [Docker Hub](https://hub.docker.com/r/taffish/mummer4) and [GHCR](https://github.com/taffish/mummer4/pkgs/container/mummer4).
 
 **[Installation](#installation) · [Data and Databases](#data-and-databases) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
