@@ -2,9 +2,14 @@
 
 MUMmer4 aligns whole genomes and summarizes their similarities and differences in tables and dot plots.
 
-> If you use TAFFISH in your research, please [cite the TAFFISH paper](https://doi.org/10.1093/bioinformatics/btag825).
+MUMmer4 is developed by the [MUMmer4 project](https://github.com/mummer4/mummer). [TAFFISH](https://taffish.com) maintains this package and its container images.
 
-**TAFFISH Tool** · `mummer4` · `4.0.1-r2` · [Upstream](https://github.com/mummer4/mummer) · [TAFFISH Hub](https://taffish.github.io/en/apps/mummer4/4.0.1-r2/)
+> If you find TAFFISH useful in your research, please [cite our paper](https://doi.org/10.1093/bioinformatics/btag825).
+
+**TAFFISH Tool** · `mummer4` · `4.0.1-r2`
+
+📖 **Documentation** — Find installation instructions and package help on [TAFFISH Hub](https://taffish.github.io/en/apps/mummer4/4.0.1-r2/).\
+📦 **Container images** — Available on [Docker Hub](https://hub.docker.com/r/taffish/mummer4) and [GHCR](https://github.com/taffish/mummer4/pkgs/container/mummer4).
 
 **[Installation](#installation) · [Data and Databases](#data-and-databases) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
